@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuentas · Añadir cuenta de trabajador sin parques, cargos ni grupos · Sosfy</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500..700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* ===== Tokens Flare DS · tema SOSFY (SosfysWiki/foundations/semantic-colors.md § Theme Sosfy). Solo los usados. ===== */
+  --color-brand-default:#EC221F; --color-brand-hover:#C01B19; --color-brand-pressed:#941512;
+  --color-border-focused:#EC221F;
+  --action-primary-bg:#EC221F; --action-primary-bg-hover:#C01B19; --action-primary-bg-pressed:#941512; --action-primary-fg:#ffffff;
+  --action-secondary-bg:#EDF0F7; --action-secondary-bg-hover:#DDE2ED; --action-secondary-bg-pressed:#BCC4D1; --action-secondary-fg:#1D2939;
+  --action-outlined-fg:#1D2939; --action-outlined-border:#DDE2ED;
+  --color-interaction-hover:rgba(0,0,0,.03); --color-interaction-pressed:rgba(0,0,0,.05);
+
+  --color-text-default:#1D2939; --color-text-muted:#667085; --color-text-subtle:#8E99AA;
+  --color-nav-text-primary:#1D2939; --color-nav-text-secondary:#475467; --color-nav-active-bg:#F6F8FE;
+  --color-background-app:#F6F8FE; --color-background-surface:#ffffff; --color-background-surfaceElevated:#FCFDFF;
+  --color-background-surfaceSubtle:#F6F8FE; --color-background-surfaceSunken:#EDF0F7; --color-background-rowHover:#FCFDFF;
+  --color-background-overlay:rgba(0,0,0,.5); --color-background-panelGlass:rgba(255,255,255,.7);
+  --color-border-default:#DDE2ED; --color-border-muted:#EDF0F7;
+  --color-input-background:#ffffff; --color-input-border:#BCC4D1; --color-input-placeholder:#667085;
+  --color-status-success-background:#f0fdf4; --color-status-success-foreground:#065f46;
+  --color-status-info-background:#eff6ff; --color-status-info-foreground:#1e3a8a;
+  --color-control-on:#3b82f6; --color-control-focusRing:#eff6ff; --action-ghost-foreground-disabled:#8E99AA;
+  --color-avatar-1-background:#dbeafe; --color-avatar-1-foreground:#1e3a8a;
+
+  --radius-control:4px; --radius-button:8px; --radius-surface:8px; --radius-panel:12px; --radius-full:9999px;
+  --elevation-surface:0 1px 2px rgba(0,0,0,.06); --elevation-overlay:0 2px 6px rgba(0,0,0,.08);
+  --elevation-modal:0 6px 16px rgba(0,0,0,.12); --elevation-panel:0 0 7px rgba(0,0,0,.06);
+
+  --spacing-1:4px; --spacing-2:8px; --spacing-3:12px; --spacing-4:16px; --spacing-5:20px; --spacing-6:24px; --spacing-8:32px;
+  --font-family-heading:'DM Sans',Inter,Helvetica,sans-serif; --font-family-body:'Manrope',Arial,sans-serif;
+  --font-size-50:.6875rem; --font-size-75:.75rem; --font-size-100:.875rem; --font-size-400:1.25rem; --font-size-500:1.5rem;
+  --font-weight-regular:400; --font-weight-medium:500; --font-weight-semibold:600; --font-weight-bold:700;
+  --duration-fast:120ms; --duration-normal:200ms; --easing-out:cubic-bezier(0,0,.2,1); --easing-in-out:cubic-bezier(.4,0,.2,1);
+  --z-index-dropdown:100; --z-index-modal:300;
+
+  /* ===== Medidas del DS que no son tokens (raw, documentadas en wiki/raw de Sergio) ===== */
+  --rail-width:82px; --panel-width:282px; --headerbar-h:56px; --field-h:40px; --btn-h:40px; --btn-h-sm:32px;
+  --menu-width:200px; --menu-item-h:36px; --dialog-small:400px;
+}
+*{box-sizing:border-box;}
+html{font-size:16px;}
+html,body{margin:0;height:100%;overflow:hidden;font-family:var(--font-family-body);color:var(--color-text-default);}
+body{font-size:var(--font-size-100);font-weight:var(--font-weight-medium);line-height:var(--spacing-5);}
+button{font-family:inherit;color:inherit;}
+svg{display:block;}
+:focus-visible{outline:2px solid var(--color-border-focused);outline-offset:2px;}
+
+/* ===== App Shell: fondo app, gutter 12 arriba/derecha/abajo, Rail pegado a la izquierda ===== */
+.h-full{height:100dvh;}
+.app-shell{height:100%;display:flex;background:var(--color-background-app);padding:var(--spacing-3) var(--spacing-3) var(--spacing-3) 0;}
+
+/* ===== Navigation · Rail (82px; items 66×62; logo 26×34) ===== */
+.nav-rail{width:var(--rail-width);flex-shrink:0;height:100%;padding:var(--spacing-4) var(--spacing-2) var(--spacing-6);display:flex;flex-direction:column;justify-content:space-between;align-items:center;}
+.nav-rail__top{display:flex;flex-direction:column;align-items:center;gap:var(--spacing-6);}
+.nav-rail__nav{display:flex;flex-direction:column;align-items:center;gap:var(--spacing-1);}
+.nav-rail__bottom{display:flex;flex-direction:column;align-items:center;gap:var(--spacing-6);}
+.nav-rail__logo{width:26px;height:34px;display:block;}
+.nav-rail__item{width:66px;height:62px;border:0;border-radius:var(--radius-surface);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--spacing-1);color:var(--color-nav-text-secondary);font-size:var(--font-size-50);font-weight:var(--font-weight-medium);cursor:pointer;padding:0 var(--spacing-1);transition:background var(--duration-normal) var(--easing-in-out);}
+.nav-rail__item svg{width:22px;height:22px;flex-shrink:0;}
+.nav-rail__item-label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.nav-rail__item:hover{background:var(--color-background-surfaceSubtle);}
+.nav-rail__item.is-active{background:var(--color-background-surface);box-shadow:var(--elevation-surface);font-weight:var(--font-weight-bold);}
+.nav-rail__item.is-active svg{color:var(--color-brand-default);}
+.nav-rail__utility{width:24px;height:24px;border:0;background:none;padding:0;color:var(--color-text-default);cursor:pointer;border-radius:var(--radius-control);}
+.nav-rail__utility svg{width:24px;height:24px;}
+.avatar{width:40px;height:40px;border-radius:var(--radius-full);background:var(--color-avatar-1-background);color:var(--color-avatar-1-foreground);display:grid;place-items:center;font-family:var(--font-family-heading);font-weight:var(--font-weight-semibold);font-size:var(--font-size-100);}
+
+/* ===== Navigation · Section Panel (282px, padding 24/16, gap 24) ===== */
+.nav-panel{width:var(--panel-width);flex-shrink:0;margin-right:var(--spacing-2);padding:var(--spacing-6) var(--spacing-4);display:flex;flex-direction:column;gap:var(--spacing-6);background:var(--color-background-panelGlass);border-radius:var(--radius-panel);box-shadow:var(--elevation-panel);overflow:auto;}
+.nav-panel__header{display:flex;align-items:center;justify-content:space-between;padding:0 var(--spacing-2);}
+.nav-panel__title{font-family:var(--font-family-heading);font-size:var(--font-size-400);font-weight:var(--font-weight-semibold);margin:0;letter-spacing:-.4px;}
+.nav-panel__collapse{width:var(--btn-h-sm);height:var(--btn-h-sm);border:0;background:transparent;border-radius:var(--radius-surface);color:var(--color-text-subtle);display:grid;place-items:center;cursor:pointer;padding:0;}
+.nav-panel__collapse:hover{background:var(--color-interaction-hover);}
+.nav-panel__collapse svg{width:16px;height:16px;}
+.nav-panel__nav{display:flex;flex-direction:column;gap:var(--spacing-1);}
+.nav-panel__group-header,.nav-panel__item{display:flex;align-items:center;justify-content:space-between;width:100%;padding:var(--spacing-2) var(--spacing-3);border:0;background:transparent;border-radius:var(--radius-surface);text-align:left;color:var(--color-nav-text-secondary);cursor:pointer;text-decoration:none;transition:background var(--duration-normal) var(--easing-in-out);}
+.nav-panel__group-header{font-size:var(--font-size-100);font-weight:var(--font-weight-semibold);line-height:24px;font-family:inherit;}
+.nav-panel__group-header svg{width:16px;height:16px;flex-shrink:0;}
+.nav-panel__group-header:hover,.nav-panel__item:hover,.nav-panel__group-header.is-active,.nav-panel__item.is-active{background:var(--color-nav-active-bg);}
+.nav-panel__group-children{display:flex;flex-direction:column;gap:var(--spacing-1);margin-top:var(--spacing-1);}
+.nav-panel__item--child{padding-left:var(--spacing-6);font-size:var(--font-size-75);font-weight:var(--font-weight-medium);line-height:20.57px;font-family:inherit;}
+.nav-panel__group-header.is-active svg{transform:rotate(180deg);}
+.nav-panel__item.is-active{color:var(--color-nav-text-primary);font-weight:var(--font-weight-bold);}
+
+/* ===== Content Area: tarjeta blanca flotante ===== */
+.content-area{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;background:var(--color-background-surface);border-radius:var(--radius-panel);box-shadow:var(--elevation-panel);}
+.header-bar{height:var(--headerbar-h);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 var(--spacing-8);border-bottom:1px solid var(--color-border-default);}
+.breadcrumb{display:flex;align-items:center;gap:14px;font-size:var(--font-size-75);line-height:var(--spacing-4);font-weight:var(--font-weight-medium);letter-spacing:.1px;color:var(--color-text-default);}
+.breadcrumb .is-muted{color:var(--color-text-muted);}
+.header-bar__right{display:flex;align-items:center;gap:var(--spacing-2);}
+.global-search{height:32px;width:192px;display:flex;align-items:center;gap:var(--spacing-1);padding:0 var(--spacing-2);background:var(--color-input-background);border:1px solid var(--color-input-border);border-radius:var(--radius-control);font-family:inherit;cursor:pointer;}
+.global-search svg{width:16px;height:16px;color:var(--color-text-muted);flex-shrink:0;}
+.global-search span{flex:1;text-align:left;font-size:var(--font-size-75);font-weight:var(--font-weight-medium);color:var(--color-text-muted);}
+.global-search kbd{font-family:inherit;font-size:var(--font-size-75);font-weight:var(--font-weight-medium);letter-spacing:.05em;color:var(--color-text-subtle);}
+.content-header{padding:var(--spacing-5) var(--spacing-8) var(--spacing-3);flex-shrink:0;}
+.content-header__row{display:flex;align-items:center;justify-content:space-between;min-height:var(--field-h);}
+.content-header h1{font-family:var(--font-family-heading);font-size:var(--font-size-500);line-height:28px;letter-spacing:-.4px;font-weight:var(--font-weight-semibold);margin:0;}
+.content-body{flex:1;min-height:0;overflow:hidden;padding:4px var(--spacing-8) var(--spacing-6);display:flex;flex-direction:column;gap:var(--spacing-4);}
+
+/* ===== Button (DS): medium 40, small 32, peso 500, .875rem, padding-x 12, gap 8, radio 8 ===== */
+.btn{height:var(--btn-h);padding:0 var(--spacing-3);border-radius:var(--radius-button);border:1px solid transparent;font-size:var(--font-size-100);font-weight:var(--font-weight-medium);line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:var(--spacing-2);transition:background var(--duration-fast);white-space:nowrap;}
+.btn svg{width:20px;height:20px;}
+.btn--default{background:var(--action-primary-bg);color:var(--action-primary-fg);}
+.btn--default:hover{background:var(--action-primary-bg-hover);}
+.btn--default:active{background:var(--action-primary-bg-pressed);}
+.btn--outline{background:transparent;border-color:var(--action-outlined-border);color:var(--action-outlined-fg);}
+.btn--outline:hover{background:var(--color-interaction-hover);}
+.btn--outline:active{background:var(--color-interaction-pressed);}
+.btn--ghost{background:transparent;color:var(--color-text-default);}
+.btn--ghost:hover{background:var(--color-interaction-hover);}
+.btn--ghost:active{background:var(--color-interaction-pressed);}
+.btn--icon{width:var(--btn-h);padding:0;}
+.btn:disabled{background:transparent;cursor:not-allowed;color:var(--action-ghost-foreground-disabled);}
+.btn--sm{height:var(--btn-h-sm);}
+.btn--sm.btn--icon{width:var(--btn-h-sm);}
+.btn--sm svg{width:16px;height:16px;}
+/* CloseButton = Button secondary small icon-only, completo redondo 32×32, icono 16 */
+.btn--close{width:var(--btn-h-sm);height:var(--btn-h-sm);padding:0;border-radius:var(--radius-full);background:var(--action-secondary-bg);color:var(--action-secondary-fg);}
+.btn--close:hover{background:var(--action-secondary-bg-hover);}
+.btn--close:active{background:var(--action-secondary-bg-pressed);}
+
+/* ===== ListToolbar: Input medium con startIcon + FilterSelect neutro ===== */
+.toolbar{flex-shrink:0;display:flex;align-items:center;gap:var(--spacing-3);}
+.toolbar__search{position:relative;width:320px;flex-shrink:0;}
+.toolbar__search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--color-text-muted);pointer-events:none;}
+.input{display:block;width:100%;height:var(--field-h);padding:var(--spacing-2) var(--spacing-3) var(--spacing-2) 40px;background:var(--color-input-background);border:1px solid var(--color-input-border);border-radius:var(--radius-control);font:inherit;font-weight:var(--font-weight-regular);line-height:var(--spacing-5);color:var(--color-text-default);}
+.input::placeholder{color:var(--color-input-placeholder);}
+.input:focus{outline:none;border-color:var(--color-control-on);box-shadow:0 0 0 4px var(--color-control-focusRing);}
+.filter{height:var(--field-h);display:inline-flex;align-items:center;gap:var(--spacing-2);max-width:240px;padding:var(--spacing-2) var(--spacing-3);background:var(--color-input-background);border:1px solid var(--color-input-border);border-radius:var(--radius-control);font-weight:var(--font-weight-medium);color:var(--color-text-default);cursor:pointer;}
+.filter svg{width:16px;height:16px;color:var(--color-text-subtle);}
+.toolbar__actions{display:flex;align-items:center;gap:var(--spacing-3);margin-left:auto;flex-shrink:0;}
+.summary{flex-shrink:0;margin:-4px 0 0;font-size:var(--font-size-75);line-height:var(--spacing-5);color:var(--color-text-muted);}
+
+/* ===== Menu (DS): panel 200px fijo, padding 4, items 36px, radio surface ===== */
+.add{position:relative;}
+.menu{position:absolute;right:0;top:calc(100% + var(--spacing-1));width:var(--menu-width);background:var(--color-background-surface);border:1px solid var(--color-border-default);border-radius:var(--radius-surface);box-shadow:var(--elevation-overlay);padding:var(--spacing-1);z-index:var(--z-index-dropdown);animation:in var(--duration-fast) var(--easing-out);}
+.menu[hidden]{display:none;}
+.menu__item{display:flex;align-items:center;width:100%;height:var(--menu-item-h);padding:0 var(--spacing-3);border:0;background:transparent;border-radius:var(--radius-surface);font-size:var(--font-size-100);font-weight:var(--font-weight-medium);text-align:left;cursor:pointer;transition:background var(--duration-fast);}
+.menu__item:hover{background:var(--color-interaction-hover);}
+.menu__item:active{background:var(--color-interaction-pressed);}
+.menu__item:focus-visible{outline-offset:-2px;}
+@keyframes in{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+/* ===== ListFrame + Table + Pagination ===== */
+.list-frame{flex:1;min-height:0;display:flex;flex-direction:column;border:1px solid var(--color-border-default);border-radius:var(--radius-surface);}
+.table-scroll{flex:1;min-height:0;overflow:auto;border-radius:var(--radius-surface);}
+.table{width:100%;border-collapse:collapse;font-size:var(--font-size-100);}
+.table thead{background:var(--color-background-surfaceElevated);}
+.table th{position:sticky;top:0;z-index:1;height:40px;padding:0 var(--spacing-4);text-align:left;vertical-align:middle;background:var(--color-background-surfaceElevated);box-shadow:inset 0 -1px 0 var(--color-border-default);font-size:var(--font-size-75);line-height:var(--spacing-4);font-weight:var(--font-weight-semibold);text-transform:uppercase;letter-spacing:.5px;color:var(--color-text-muted);white-space:nowrap;}
+.table td{padding:var(--spacing-4);vertical-align:middle;border-bottom:1px solid var(--color-border-default);color:var(--color-text-default);}
+.table tbody tr{transition:background var(--duration-fast);}
+.table tbody tr:hover{background:var(--color-background-rowHover);}
+.cell-name .name{display:block;font-weight:var(--font-weight-semibold);line-height:20px;}
+.cell-name .user{display:block;font-size:var(--font-size-75);line-height:17.64px;color:var(--color-text-muted);}
+.cell-muted{color:var(--color-text-muted);font-variant-numeric:tabular-nums;}
+
+/* Badge outline small (tipo): 18px, radio control, 12px/16, 500 */
+.badge{display:inline-flex;align-items:center;justify-content:center;height:18px;padding:2px 6px;border-radius:var(--radius-control);font-size:var(--font-size-75);font-weight:var(--font-weight-medium);line-height:var(--spacing-4);white-space:nowrap;}
+.badge--outline{background:transparent;color:var(--color-text-default);border:1px solid var(--color-border-default);}
+/* Chip medium con dot (estado): 24px, padding 4/10, gap 6, dot 7px */
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:var(--spacing-1) 10px;border-radius:var(--radius-full);font-size:var(--font-size-75);line-height:var(--spacing-4);font-weight:var(--font-weight-medium);white-space:nowrap;}
+.chip__dot{width:7px;height:7px;border-radius:var(--radius-full);background:currentColor;flex-shrink:0;}
+.chip--success{background:var(--color-status-success-background);color:var(--color-status-success-foreground);}
+
+.pagination{flex-shrink:0;display:flex;align-items:center;justify-content:flex-end;gap:var(--spacing-8);min-height:var(--field-h);padding:6px var(--spacing-4);border-top:1px solid var(--color-border-default);font-size:var(--font-size-100);color:var(--color-text-default);}
+.pagination__rows{display:flex;align-items:center;gap:var(--spacing-2);}
+.pagination__nav{display:flex;align-items:center;gap:var(--spacing-3);}
+.pagination .num{font-weight:var(--font-weight-medium);font-variant-numeric:tabular-nums;}
+.select-sm{height:var(--btn-h-sm);display:inline-flex;align-items:center;gap:var(--spacing-2);padding:var(--spacing-1) var(--spacing-2);background:var(--color-input-background);border:1px solid var(--color-input-border);border-radius:var(--radius-control);font-size:var(--font-size-75);cursor:pointer;}
+.select-sm svg{width:16px;height:16px;color:var(--color-text-subtle);}
+
+/* ===== Dialog small, patrón de rechazo informativo ===== */
+.dialog-backdrop{position:fixed;inset:0;z-index:var(--z-index-modal);background:var(--color-background-overlay);display:flex;align-items:center;justify-content:center;animation:fade var(--duration-normal) var(--easing-out);}
+.dialog-backdrop[hidden]{display:none;}
+@keyframes fade{from{opacity:0;}to{opacity:1;}}
+.dialog{position:relative;width:var(--dialog-small);max-width:min(var(--dialog-small),calc(100vw - 24px));max-height:85vh;display:flex;flex-direction:column;background:var(--color-background-surface);border:1px solid var(--color-border-default);border-radius:var(--radius-surface);box-shadow:var(--elevation-modal);animation:in var(--duration-normal) var(--easing-out);}
+.dialog__header{padding:28px 26px 0;padding-right:calc(18px + var(--btn-h-sm) + var(--spacing-2));}
+.dialog__title{font-family:var(--font-family-heading);font-size:var(--font-size-400);font-weight:var(--font-weight-semibold);margin:0;line-height:28px;letter-spacing:-.4px;}
+.dialog__close{position:absolute;top:18px;right:18px;}
+.dialog__body{padding:var(--spacing-4) 26px 32px;color:var(--color-text-muted);line-height:1.45;overflow:auto;}
+.dialog__body p{margin:0 0 var(--spacing-3);}
+.dialog__body p:last-child{margin:0;}
+.dialog__body strong{color:var(--color-text-default);font-weight:var(--font-weight-semibold);}
+.dialog__footer{display:flex;justify-content:flex-end;gap:var(--spacing-2);padding:0 26px 28px;}
+
+/* Interruptor de demo (fuera del producto) */
+.demo{position:fixed;left:98px;width:250px;bottom:var(--spacing-6);z-index:400;background:var(--color-background-surface);border:1px solid var(--color-border-default);border-radius:var(--radius-surface);box-shadow:var(--elevation-overlay);padding:var(--spacing-2) var(--spacing-3);font-size:var(--font-size-75);color:var(--color-text-muted);}
+.demo label{display:flex;gap:var(--spacing-2);align-items:center;cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="h-full">
+<div class="app-shell">
+  <div style="display:flex;height:100%;flex-shrink:0">
+  <nav class="nav-rail" aria-label="Navegación principal">
+    <div class="nav-rail__top"><img class="nav-rail__logo" alt="Sosfy" src="data:image/svg+xml,%3csvg%20width=&#x27;26&#x27;%20height=&#x27;34&#x27;%20viewBox=&#x27;0%200%2026%2034&#x27;%20fill=&#x27;none&#x27;%20xmlns=&#x27;http://www.w3.org/2000/svg&#x27;%3e%3cpath%20d=&#x27;M8.45582%200L25.2922%2016.8542V33.6679H8.47571L0.0510732%2025.2681L0%208.43205L8.46079%2016.879L8.45582%200Z&#x27;%20fill=&#x27;%23EB291B&#x27;/%3e%3cpath%20d=&#x27;M8.45703%200L25.2934%2016.8542V33.6679H8.47692L8.47696%2033.6885L8.46206%2016.879L8.45703%200Z&#x27;%20fill=&#x27;%23DA291C&#x27;/%3e%3c/svg%3e"><div class="nav-rail__nav"><button class="nav-rail__item" title="Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg><span class="nav-rail__item-label">Inicio</span></button><button class="nav-rail__item" title="Personal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg><span class="nav-rail__item-label">Personal</span></button><button class="nav-rail__item" title="Mi área"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span class="nav-rail__item-label">Mi área</span></button><button class="nav-rail__item" title="Materiales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"></path><path d="M12 22V12"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><path d="m7.5 4.27 9 5.15"></path></svg><span class="nav-rail__item-label">Materiales</span></button><button class="nav-rail__item" title="Vehículos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path><path d="M15 18H9"></path><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path><circle cx="17" cy="18" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg><span class="nav-rail__item-label">Vehículos</span></button><button class="nav-rail__item" title="Documentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg><span class="nav-rail__item-label">Documentos</span></button><button class="nav-rail__item" title="Comunicados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"></path><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"></path><path d="M8 6v8"></path></svg><span class="nav-rail__item-label">Comunicados</span></button><button class="nav-rail__item" title="Control"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M7 16h8"></path><path d="M7 11h12"></path><path d="M7 6h3"></path></svg><span class="nav-rail__item-label">Control</span></button></div></div>
+    <div class="nav-rail__bottom">
+      <button class="nav-rail__utility" title="Ayuda" aria-label="Ayuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg></button>
+      <button class="nav-rail__utility is-active" title="Ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+      <div class="avatar" role="img" aria-label="Belén López" title="Belén López">BL</div>
+    </div>
+  </nav>
+  <aside class="nav-panel" aria-label="Ajustes">
+    <div class="nav-panel__header"><h2 class="nav-panel__title">Ajustes</h2><button class="nav-panel__collapse" title="Contraer menú" aria-label="Contraer menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button></div>
+    <nav class="nav-panel__nav"><div><button class="nav-panel__group-header" aria-expanded="false"><span>Organización</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div><div><button class="nav-panel__group-header" aria-expanded="false"><span>Personal</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div><div><button class="nav-panel__group-header" aria-expanded="false"><span>Documentación</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div><div><button class="nav-panel__group-header" aria-expanded="false"><span>Comunicados</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div><div><button class="nav-panel__group-header is-active" aria-expanded="true"><span>Perfiles y cuentas</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><div class="nav-panel__group-children"><a class="nav-panel__item nav-panel__item--child" href="#"><span>Perfiles</span></a><a class="nav-panel__item nav-panel__item--child is-active" href="#" aria-current="page"><span>Cuentas</span></a></div></div><div><button class="nav-panel__group-header" aria-expanded="false"><span>Seguridad y acceso</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div></nav>
+  </aside>
+  </div>
+
+  <main class="content-area">
+    <header class="header-bar" data-ds-component="HeaderBar">
+      <nav class="breadcrumb" aria-label="Ruta de navegación"><span class="is-muted">Ajustes</span><span class="is-muted" aria-hidden="true">/</span><span class="is-muted">Perfiles y cuentas</span><span class="is-muted" aria-hidden="true">/</span><span aria-current="page">Cuentas</span></nav>
+      <div class="header-bar__right">
+        <button type="button" class="global-search" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Buscar</span><kbd>⌘K</kbd></button>
+        <button class="btn btn--ghost btn--icon" aria-label="Notificaciones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg></button>
+      </div>
+    </header>
+
+    <div class="content-header"><div class="content-header__row"><h1>Cuentas</h1></div></div>
+
+    <div class="content-body">
+      <div class="toolbar">
+        <div class="toolbar__search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input class="input" type="text" placeholder="Buscar por nº, nombre o usuario" aria-label="Buscar por nº, nombre o usuario"></div>
+        <div class="filter" role="combobox" aria-haspopup="listbox" aria-expanded="false" tabindex="0"><span>Tipo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></div>
+        <div class="filter" role="combobox" aria-haspopup="listbox" aria-expanded="false" tabindex="0"><span>Estado</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></div>
+        <div class="filter" role="combobox" aria-haspopup="listbox" aria-expanded="false" tabindex="0"><span>Perfil</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></div>
+        <div class="toolbar__actions">
+          <button class="btn btn--outline btn--icon" aria-label="Descargar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg></button>
+          <div class="add">
+            <button class="btn btn--default" id="add" aria-haspopup="menu" aria-expanded="false">Añadir cuenta <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+            <div class="menu" id="menu" role="menu" hidden>
+              <button class="menu__item" role="menuitem" data-kind="worker">Trabajador</button>
+              <button class="menu__item" role="menuitem" data-kind="standard">Estándar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="summary">0 de 0 cuentas de trabajador · 1 de 1 cuentas estándar</p>
+
+      <div class="list-frame" data-ds-component="ListFrame">
+        <div class="table-scroll">
+          <table class="table">
+            <colgroup><col><col style="width:128px"><col style="width:144px"><col style="width:176px"><col style="width:176px"><col style="width:64px"></colgroup>
+            <thead><tr><th>Cuenta</th><th>Tipo</th><th>Estado</th><th>Perfil</th><th>Última conexión</th><th aria-label="Acciones"></th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="cell-name"><span class="name">Belén López</span><span class="user">@blopez</span></td>
+                <td><div class="badge badge--outline">Estándar</div></td>
+                <td><div class="chip chip--success"><span class="chip__dot" aria-hidden="true"></span><span>Activa</span></div></td>
+                <td>Administrador</td>
+                <td class="cell-muted">24/11/2026 08:56</td>
+                <td><button class="btn btn--ghost btn--icon btn--sm" aria-label="Más acciones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination" data-ds-component="Pagination">
+          <div class="pagination__rows"><span>Filas por página:</span><div class="select-sm" role="combobox" aria-haspopup="listbox" aria-expanded="false" tabindex="0"><span>50</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></div></div>
+          <div><span class="num">1</span> a <span class="num">1</span> de <span class="num">1</span> cuentas</div>
+          <div class="pagination__nav">
+            <button class="btn btn--ghost btn--icon btn--sm" aria-label="Primera página" title="Primera página" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17-5-5 5-5"></path><path d="m18 17-5-5 5-5"></path></svg></button>
+            <button class="btn btn--ghost btn--icon btn--sm" aria-label="Página anterior" title="Página anterior" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+            <span>Página <span class="num">1</span> de <span class="num">1</span></span>
+            <button class="btn btn--ghost btn--icon btn--sm" aria-label="Página siguiente" title="Página siguiente" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+            <button class="btn btn--ghost btn--icon btn--sm" aria-label="Última página" title="Última página" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 17 5-5-5-5"></path><path d="m13 17 5-5-5-5"></path></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</div>
+
+<div class="demo"><label><input type="checkbox" id="hasData"> Simular que ya existen parques, cargos o grupos</label></div>
+
+<div class="dialog-backdrop" id="backdrop" hidden>
+  <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dTitle" aria-describedby="dBody">
+    <div class="dialog__header"><h2 class="dialog__title" id="dTitle">No se puede añadir una cuenta de trabajador</h2></div>
+    <button class="btn btn--close dialog__close" id="dClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="dialog__body" id="dBody">
+      <p>Una cuenta de trabajador debe asignarse a un <strong>parque</strong>, un <strong>cargo</strong> o un <strong>grupo</strong>, y todavía no hay ninguno creado.</p>
+      <p>Crea primero al menos uno de ellos y vuelve a intentarlo.</p>
+    </div>
+    <div class="dialog__footer">
+      <button class="btn btn--outline" id="dOk">Entendido</button>
+      <button class="btn btn--default" id="dGo">Ir a Parques</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const add=document.getElementById('add'), menu=document.getElementById('menu'), backdrop=document.getElementById('backdrop'),
+      ok=document.getElementById('dOk'), go=document.getElementById('dGo'), x=document.getElementById('dClose'), has=document.getElementById('hasData');
+const closeIcon=()=>{};
+function openMenu(){menu.hidden=false;add.setAttribute('aria-expanded','true');menu.querySelector('.menu__item').focus();}
+function closeMenu(ret){menu.hidden=true;add.setAttribute('aria-expanded','false');if(ret)add.focus();}
+function openDlg(){backdrop.hidden=false;ok.focus();}
+function closeDlg(){backdrop.hidden=true;add.focus();}
+add.addEventListener('click',()=>menu.hidden?openMenu():closeMenu(true));
+document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.add'))closeMenu(false);});
+menu.addEventListener('click',e=>{
+  const b=e.target.closest('.menu__item'); if(!b)return; closeMenu(false);
+  if(b.dataset.kind==='worker'&&!has.checked) openDlg();
+  else alert('Aquí abriría el alta de cuenta '+(b.dataset.kind==='worker'?'de trabajador':'estándar')+' (fuera del alcance de este prototipo).');
+});
+menu.addEventListener('keydown',e=>{ // flechas dentro del menú
+  const it=[...menu.querySelectorAll('.menu__item')], i=it.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();it[(i+1)%it.length].focus();}
+  if(e.key==='ArrowUp'){e.preventDefault();it[(i-1+it.length)%it.length].focus();}
+});
+[ok,x].forEach(b=>b.addEventListener('click',closeDlg));
+go.addEventListener('click',()=>{closeDlg();alert('Navegaría a Ajustes › Organización › Parques (pantalla no prototipada).');});
+backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeDlg();});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ if(!backdrop.hidden)closeDlg(); else if(!menu.hidden)closeMenu(true); }
+  if(e.key==='Tab'&&!backdrop.hidden){ // foco atrapado en el dialog
+    const f=[x,ok,go]; const i=f.indexOf(document.activeElement);
+    e.preventDefault(); f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();
+  }
+});
+</script>
+</body>
+</html>
