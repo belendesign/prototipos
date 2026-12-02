@@ -188,9 +188,6 @@ svg{display:block;}
 .dialog__body strong{color:var(--color-text-default);font-weight:var(--font-weight-semibold);}
 .dialog__footer{display:flex;justify-content:flex-end;gap:var(--spacing-2);padding:0 26px 28px;}
 
-/* Interruptor de demo (fuera del producto) */
-.demo{position:fixed;left:98px;width:250px;bottom:var(--spacing-6);z-index:400;background:var(--color-background-surface);border:1px solid var(--color-border-default);border-radius:var(--radius-surface);box-shadow:var(--elevation-overlay);padding:var(--spacing-2) var(--spacing-3);font-size:var(--font-size-75);color:var(--color-text-muted);}
-.demo label{display:flex;gap:var(--spacing-2);align-items:center;cursor:pointer;}
 </style>
 </head>
 <body>
@@ -275,8 +272,6 @@ svg{display:block;}
 </div>
 </div>
 
-<div class="demo"><label><input type="checkbox" id="hasData"> Simular que ya existen parques, cargos o grupos</label></div>
-
 <div class="dialog-backdrop" id="backdrop" hidden>
   <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dTitle" aria-describedby="dBody">
     <div class="dialog__header"><h2 class="dialog__title" id="dTitle">No se puede añadir una cuenta de trabajador</h2></div>
@@ -286,7 +281,6 @@ svg{display:block;}
       <p>Crea primero al menos uno de ellos y vuelve a intentarlo.</p>
     </div>
     <div class="dialog__footer">
-      <button class="btn btn--outline" id="dOk">Entendido</button>
       <button class="btn btn--default" id="dGo">Ir a Parques</button>
     </div>
   </div>
@@ -294,17 +288,17 @@ svg{display:block;}
 
 <script>
 const add=document.getElementById('add'), menu=document.getElementById('menu'), backdrop=document.getElementById('backdrop'),
-      ok=document.getElementById('dOk'), go=document.getElementById('dGo'), x=document.getElementById('dClose'), has=document.getElementById('hasData');
+      go=document.getElementById('dGo'), x=document.getElementById('dClose');
 const closeIcon=()=>{};
 function openMenu(){menu.hidden=false;add.setAttribute('aria-expanded','true');menu.querySelector('.menu__item').focus();}
 function closeMenu(ret){menu.hidden=true;add.setAttribute('aria-expanded','false');if(ret)add.focus();}
-function openDlg(){backdrop.hidden=false;ok.focus();}
+function openDlg(){backdrop.hidden=false;go.focus();}
 function closeDlg(){backdrop.hidden=true;add.focus();}
 add.addEventListener('click',()=>menu.hidden?openMenu():closeMenu(true));
 document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.add'))closeMenu(false);});
 menu.addEventListener('click',e=>{
   const b=e.target.closest('.menu__item'); if(!b)return; closeMenu(false);
-  if(b.dataset.kind==='worker'&&!has.checked) openDlg();
+  if(b.dataset.kind==='worker') openDlg();
   else alert('Aquí abriría el alta de cuenta '+(b.dataset.kind==='worker'?'de trabajador':'estándar')+' (fuera del alcance de este prototipo).');
 });
 menu.addEventListener('keydown',e=>{ // flechas dentro del menú
@@ -312,13 +306,13 @@ menu.addEventListener('keydown',e=>{ // flechas dentro del menú
   if(e.key==='ArrowDown'){e.preventDefault();it[(i+1)%it.length].focus();}
   if(e.key==='ArrowUp'){e.preventDefault();it[(i-1+it.length)%it.length].focus();}
 });
-[ok,x].forEach(b=>b.addEventListener('click',closeDlg));
+x.addEventListener('click',closeDlg);
 go.addEventListener('click',()=>{closeDlg();alert('Navegaría a Ajustes › Organización › Parques (pantalla no prototipada).');});
 backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeDlg();});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){ if(!backdrop.hidden)closeDlg(); else if(!menu.hidden)closeMenu(true); }
   if(e.key==='Tab'&&!backdrop.hidden){ // foco atrapado en el dialog
-    const f=[x,ok,go]; const i=f.indexOf(document.activeElement);
+    const f=[x,go]; const i=f.indexOf(document.activeElement);
     e.preventDefault(); f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();
   }
 });
