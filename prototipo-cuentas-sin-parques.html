@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cuentas · Añadir cuenta de trabajador sin parques, cargos ni grupos · Sosfy</title>
+<title>Cuentas · Añadir cuenta de trabajador sin parques, cargos o grupos · Sosfy</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500..700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -188,6 +188,12 @@ svg{display:block;}
 .dialog__body strong{color:var(--color-text-default);font-weight:var(--font-weight-semibold);}
 .dialog__footer{display:flex;justify-content:flex-end;gap:var(--spacing-2);padding:0 26px 28px;}
 
+/* ===== Panel de simulación (solo prototipo, no es parte del producto) ===== */
+.sim{position:fixed;left:var(--spacing-4);bottom:var(--spacing-4);z-index:var(--z-index-dropdown);background:var(--color-background-surface);border:1px solid var(--color-border-default);border-radius:var(--radius-surface);box-shadow:var(--elevation-overlay);padding:var(--spacing-3) var(--spacing-4);font-size:var(--font-size-75);line-height:var(--spacing-4);}
+.sim__title{margin:0 0 var(--spacing-2);font-weight:var(--font-weight-semibold);color:var(--color-text-muted);text-transform:uppercase;letter-spacing:.5px;}
+.sim label{display:flex;align-items:center;gap:var(--spacing-2);height:var(--spacing-6);cursor:pointer;}
+.sim input{accent-color:var(--color-brand-default);margin:0;}
+.stub{color:var(--color-text-muted);margin:0;}
 </style>
 </head>
 <body>
@@ -276,30 +282,87 @@ svg{display:block;}
   <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dTitle" aria-describedby="dBody">
     <div class="dialog__header"><h2 class="dialog__title" id="dTitle">No se puede añadir una cuenta de trabajador</h2></div>
     <button class="btn btn--close dialog__close" id="dClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div class="dialog__body" id="dBody">
-      <p>No se puede crear la cuenta de trabajador porque algunas o todas las áreas necesarias (parques, cargos y grupos) no están creadas todavía.</p>
-      <p>Revisa la configuración de la organización, créalas y vuelve a intentarlo.</p>
-    </div>
+    <div class="dialog__body" id="dBody"></div>
     <div class="dialog__footer">
-      <button class="btn btn--default" id="dGo">Entendido</button>
+      <button class="btn btn--default" id="dGo"></button>
     </div>
   </div>
 </div>
 
+<!-- Solo prototipo: elige qué falta en la organización -->
+<div class="sim" role="group" aria-labelledby="simT">
+  <p class="sim__title" id="simT">Simular: falta crear</p>
+  <label><input type="checkbox" value="parques" checked> Parques</label>
+  <label><input type="checkbox" value="cargos" checked> Cargos</label>
+  <label><input type="checkbox" value="grupos" checked> Grupos</label>
+</div>
+
 <script>
+/* Los tres requisitos de una cuenta de trabajador y su página en Ajustes.
+   (Parques → /settings/organization/parks, confirmado por la owner; Cargos y Grupos → Personal, confirmado por la owner.) */
+const REQ={
+  parques:{plural:'parques',path:'/settings/organization/parks',label:'Parques',group:'Organización',siblings:['Parques']},
+  cargos:{plural:'cargos',path:'/settings/staff/ranks',label:'Cargos',group:'Personal',siblings:['Cargos','Grupos']},
+  grupos:{plural:'grupos',path:'/settings/staff/groups',label:'Grupos',group:'Personal',siblings:['Cargos','Grupos']}
+};
+const ORDER=['parques','cargos','grupos'];
 const add=document.getElementById('add'), menu=document.getElementById('menu'), backdrop=document.getElementById('backdrop'),
-      go=document.getElementById('dGo'), x=document.getElementById('dClose');
-const closeIcon=()=>{};
+      go=document.getElementById('dGo'), x=document.getElementById('dClose'),
+      dBody=document.getElementById('dBody');
+const sim=[...document.querySelectorAll('.sim input')];
+// Atajo por URL: ?falta=parques,grupos
+const q=new URLSearchParams(location.search).get('falta');
+if(q){const l=q.split(',');sim.forEach(i=>i.checked=l.includes(i.value));}
+const missing=()=>ORDER.filter(k=>sim.find(i=>i.value===k).checked);
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a[a.length-1];
+const listNi=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ni '+a[a.length-1];
+
+let target='parques';
+function fillDialog(){
+  const m=missing(); target=m[0];
+  const names=m.map(k=>'<strong>'+REQ[k].plural+'</strong>');
+  const p1= m.length===1
+    ? 'No se puede crear la cuenta de trabajador porque todavía no hay '+names[0]+' creados en la organización.'
+    : 'No se puede crear la cuenta de trabajador porque todavía no hay '+listNi(names)+' creados en la organización.';
+  const p2= m.length===1
+    ? 'Créalos en Ajustes y vuelve a intentarlo.'
+    : 'Créalos en Ajustes, empezando por '+REQ[target].plural+', y vuelve a intentarlo.';
+  dBody.innerHTML='<p>'+p1+'</p><p>'+p2+'</p>';
+  go.textContent='Ir a '+REQ[target].label;
+}
+
+function goSettings(key){
+  const r=REQ[key];
+  document.querySelectorAll('.nav-panel__nav > div').forEach(d=>{
+    const h=d.querySelector('.nav-panel__group-header'), c=d.querySelector('.nav-panel__group-children');
+    const on=h.textContent.trim()===r.group;
+    h.classList.toggle('is-active',on); h.setAttribute('aria-expanded',on);
+    if(c)c.remove();
+    if(on){
+      const box=document.createElement('div'); box.className='nav-panel__group-children';
+      box.innerHTML=r.siblings.map(n=>'<a class="nav-panel__item nav-panel__item--child'+(n===r.label?' is-active" aria-current="page"':'"')+' href="#"><span>'+n+'</span></a>').join('');
+      d.appendChild(box);
+    }
+  });
+  document.querySelector('.breadcrumb').innerHTML='<span class="is-muted">Ajustes</span><span class="is-muted" aria-hidden="true">/</span><span class="is-muted">'+r.group+'</span><span class="is-muted" aria-hidden="true">/</span><span aria-current="page">'+r.label+'</span>';
+  document.querySelector('.content-header h1').textContent=r.label;
+  document.title=r.label+' · Ajustes · Sosfy';
+  document.querySelector('.content-body').innerHTML='<p class="stub">Aquí iría la página de Ajustes › '+r.group+' › '+r.label+' (fuera del alcance de este prototipo).</p>';
+  history.replaceState(null,'',location.pathname+location.search+'#'+r.path);
+}
+
 function openMenu(){menu.hidden=false;add.setAttribute('aria-expanded','true');menu.querySelector('.menu__item').focus();}
 function closeMenu(ret){menu.hidden=true;add.setAttribute('aria-expanded','false');if(ret)add.focus();}
-function openDlg(){backdrop.hidden=false;go.focus();}
-function closeDlg(){backdrop.hidden=true;add.focus();}
+function openDlg(){fillDialog();backdrop.hidden=false;go.focus();}
+function closeDlg(){backdrop.hidden=true;if(document.body.contains(add))add.focus();}
 add.addEventListener('click',()=>menu.hidden?openMenu():closeMenu(true));
 document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.add'))closeMenu(false);});
 menu.addEventListener('click',e=>{
   const b=e.target.closest('.menu__item'); if(!b)return; closeMenu(false);
-  if(b.dataset.kind==='worker') openDlg();
-  else alert('Aquí abriría el alta de cuenta '+(b.dataset.kind==='worker'?'de trabajador':'estándar')+' (fuera del alcance de este prototipo).');
+  if(b.dataset.kind==='worker'){
+    if(missing().length)openDlg();
+    else alert('Aquí abriría el alta de cuenta de trabajador (fuera del alcance de este prototipo).');
+  }else alert('Aquí abriría el alta de cuenta estándar (fuera del alcance de este prototipo).');
 });
 menu.addEventListener('keydown',e=>{ // flechas dentro del menú
   const it=[...menu.querySelectorAll('.menu__item')], i=it.indexOf(document.activeElement);
@@ -307,7 +370,7 @@ menu.addEventListener('keydown',e=>{ // flechas dentro del menú
   if(e.key==='ArrowUp'){e.preventDefault();it[(i-1+it.length)%it.length].focus();}
 });
 x.addEventListener('click',closeDlg);
-go.addEventListener('click',closeDlg);
+go.addEventListener('click',()=>{backdrop.hidden=true;goSettings(target);});
 backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeDlg();});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){ if(!backdrop.hidden)closeDlg(); else if(!menu.hidden)closeMenu(true); }
